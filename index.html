@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Duelo 1vs1: Tablas de Multiplicar</title>
+  <title>Duelo 1vs1: Tablas de Multiplicar (Reloj de Ajedrez)</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background: #121212; color: white; display: flex; flex-direction: column; height: 100vh; }
     header { text-align: center; padding: 15px; background: #1e1e2f; border-bottom: 2px solid #333; }
     h1 { margin: 0; font-size: 1.5rem; }
-    #timer { font-size: 2rem; font-weight: bold; color: #ffcc00; margin: 5px 0; }
     #arena { display: flex; flex: 1; }
-    .player { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; border: 2px solid #222; }
+    .player { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; border: 2px solid #222; transition: all 0.3s; opacity: 0.5; }
+    .player.active { opacity: 1; border-color: #ffcc00; box-shadow: inset 0 0 20px rgba(255,204,0,0.2); }
     #p1-box { background: #1a2a3a; }
     #p2-box { background: #3a1a24; }
-    .score { font-size: 1.8rem; margin-bottom: 10px; }
+    .timer { font-size: 2.5rem; font-weight: bold; color: #ffcc00; margin: 10px 0; background: #000; padding: 5px 15px; border-radius: 8px; border: 1px solid #444; }
+    .score { font-size: 1.5rem; margin-bottom: 10px; }
     .question { font-size: 3.5rem; font-weight: bold; margin: 20px 0; }
-    input { font-size: 2rem; width: 140px; text-align: center; padding: 10px; border-radius: 8px; border: none; outline: none; }
+    input { font-size: 2rem; width: 140px; text-align: center; padding: 10px; border-radius: 8px; border: none; outline: none; background: #fff; color: #000; }
+    input:disabled { background: #444; color: #888; cursor: not-allowed; }
     .hint { margin-top: 10px; font-size: 0.9rem; color: #bbb; }
     #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 10; }
     button { font-size: 1.5rem; padding: 15px 30px; background: #28a745; color: white; border: none; border-radius: 10px; cursor: pointer; margin-top: 20px; }
@@ -30,23 +32,24 @@
 <body>
 
   <header>
-    <h1>⚡ Duelo 1 vs 1: Tablas de Multiplicar ⚡</h1>
-    <div id="timer">Tiempo: 60s</div>
+    <h1>⚡ Duelo 1 vs 1: Tablas de Multiplicar (Modo Ajedrez) ⚡</h1>
   </header>
 
   <div id="arena">
     <!-- Jugador 1 -->
     <div class="player" id="p1-box">
       <h2>Jugador 1 (Azul)</h2>
+      <div class="timer" id="p1-timer">30s</div>
       <div class="score">Puntos: <span id="p1-score">0</span></div>
       <div class="question" id="p1-q">? × ?</div>
       <input type="number" id="p1-input" disabled placeholder="Resp.">
-      <div class="hint">Escribe y pulsa <b>ESPACIO</b> o <b>ENTER</b></div>
+      <div class="hint">Escribe y pulsa <b>ENTER</b></div>
     </div>
 
     <!-- Jugador 2 -->
     <div class="player" id="p2-box">
       <h2>Jugador 2 (Rojo)</h2>
+      <div class="timer" id="p2-timer">30s</div>
       <div class="score">Puntos: <span id="p2-score">0</span></div>
       <div class="question" id="p2-q">? × ?</div>
       <input type="number" id="p2-input" disabled placeholder="Resp.">
@@ -57,16 +60,18 @@
   <!-- Pantalla de inicio / fin -->
   <div id="overlay">
     <h2 id="winner-text">¿Listos para el duelo matemático?</h2>
-    <p>Cada acierto suma <b>+1 punto</b>. Cada fallo resta <b>-1 punto</b>.<br>¡El que tenga más puntos al acabar el minuto gana!</p>
+    <p>Cada jugador tiene <b>30 segundos</b> de tiempo total (estilo ajedrez).<br>Al responder, el turno pasa inmediatamente al rival.<br>¡Gana quien tenga más puntos o si se le acaba el tiempo al oponente!</p>
     <button onclick="startGame()">¡EMPEZAR PARTIDA!</button>
   </div>
 
   <script>
-    let timeLeft = 60;
+    const INITIAL_TIME = 30; // Segundos por jugador
     let timerInterval;
+    let activePlayer = 'p1';
+
     const state = {
-      p1: { score: 0, ans: 0 },
-      p2: { score: 0, ans: 0 }
+      p1: { score: 0, ans: 0, time: INITIAL_TIME },
+      p2: { score: 0, ans: 0, time: INITIAL_TIME }
     };
 
     function newQuestion(player) {
@@ -79,6 +84,8 @@
     }
 
     function checkAnswer(player) {
+      if (player !== activePlayer) return;
+
       const input = document.getElementById(`${player}-input`);
       const box = document.getElementById(`${player}-box`);
       const val = parseInt(input.value, 10);
@@ -93,6 +100,25 @@
       }
       document.getElementById(`${player}-score`).textContent = state[player].score;
       newQuestion(player);
+
+      // Cambiar de turno tras responder
+      switchTurn();
+    }
+
+    function switchTurn() {
+      // Desactivar jugador actual
+      document.getElementById(`${activePlayer}-box`).classList.remove('active');
+      document.getElementById(`${activePlayer}-input`).disabled = true;
+
+      // Cambiar al rival
+      activePlayer = activePlayer === 'p1' ? 'p2' : 'p1';
+
+      // Activar nuevo jugador
+      const nextBox = document.getElementById(`${activePlayer}-box`);
+      const nextInput = document.getElementById(`${activePlayer}-input`);
+      nextBox.classList.add('active');
+      nextInput.disabled = false;
+      nextInput.focus();
     }
 
     function flash(el, cls) {
@@ -102,7 +128,7 @@
     }
 
     document.getElementById('p1-input').addEventListener('keydown', (e) => {
-      if (e.key === ' ' || e.key === 'Enter') {
+      if (e.key === 'Enter') {
         e.preventDefault();
         checkAnswer('p1');
       }
@@ -116,38 +142,51 @@
     });
 
     function startGame() {
-      timeLeft = 60;
       state.p1.score = 0;
       state.p2.score = 0;
+      state.p1.time = INITIAL_TIME;
+      state.p2.time = INITIAL_TIME;
+      activePlayer = 'p1';
+
       document.getElementById('p1-score').textContent = '0';
       document.getElementById('p2-score').textContent = '0';
-      document.getElementById('timer').textContent = `Tiempo: ${timeLeft}s`;
+      document.getElementById('p1-timer').textContent = `${INITIAL_TIME}s`;
+      document.getElementById('p2-timer').textContent = `${INITIAL_TIME}s`;
       document.getElementById('overlay').style.display = 'none';
 
+      // Generar preguntas iniciales para ambos
       ['p1', 'p2'].forEach(p => {
-        document.getElementById(`${p}-input`).disabled = false;
         newQuestion(p);
       });
+
+      // Configurar UI inicial (Jugador 1 activo)
+      document.getElementById('p1-box').classList.add('active');
+      document.getElementById('p2-box').classList.remove('active');
+      document.getElementById('p1-input').disabled = false;
+      document.getElementById('p2-input').disabled = true;
       document.getElementById('p1-input').focus();
 
       clearInterval(timerInterval);
       timerInterval = setInterval(() => {
-        timeLeft--;
-        document.getElementById('timer').textContent = `Tiempo: ${timeLeft}s`;
-        if (timeLeft <= 0) endGame();
+        state[activePlayer].time--;
+        document.getElementById(`${activePlayer}-timer`).textContent = `${state[activePlayer].time}s`;
+
+        if (state[activePlayer].time <= 0) {
+          endGame(activePlayer);
+        }
       }, 1000);
     }
 
-    function endGame() {
+    function endGame(loser) {
       clearInterval(timerInterval);
       ['p1', 'p2'].forEach(p => document.getElementById(`${p}-input`).disabled = true);
-      
-      let msg = '';
-      if (state.p1.score > state.p2.score) msg = `🏆 ¡Gana el Jugador 1 (${state.p1.score} a ${state.p2.score})!`;
-      else if (state.p2.score > state.p1.score) msg = `🏆 ¡Gana el Jugador 2 (${state.p2.score} a ${state.p1.score})!`;
-      else msg = `🤝 ¡Empate a ${state.p1.score} puntos!`;
+      document.getElementById('p1-box').classList.remove('active');
+      document.getElementById('p2-box').classList.remove('active');
 
-      document.getElementById('winner-text').textContent = msg;
+      const winner = loser === 'p1' ? 'p2' : 'p1';
+      let msg = `⏰ ¡Se le acabó el tiempo al Jugador ${loser === 'p1' ? '1' : '2'}!<br>🏆 ¡Gana el Jugador ${winner === 'p1' ? '1' : '2'} (${state[winner].score} a ${state[loser].score} pts)!`;
+
+      document.getElementById('winner-text').innerHTML = msg;
       document.getElementById('overlay').style.display = 'flex';
     }
   </script>
