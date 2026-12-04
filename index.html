@@ -161,19 +161,19 @@
         <div class="question-box" id="question">🌸 ¿? × ? = ? 🌸</div>
         
         <div class="players-container">
-            <!-- Jugador 1 (Calculadora de Margaritas) -->
+            <!-- Jugador 1 -->
             <div class="player-panel">
                 <h2>🌼 Jugador 1</h2>
                 <div class="score" id="score1">Puntos: 0</div>
-                <input type="number" id="input1" placeholder="Respuesta" autocomplete="off" disabled>
+                <input type="number" id="input1" placeholder="Respuesta" autocomplete="off">
                 <div class="controls-hint">Presiona <strong>Enter</strong> para enviar</div>
             </div>
 
-            <!-- Jugador 2 (Calculadora de Tulipanes) -->
+            <!-- Jugador 2 -->
             <div class="player-panel">
                 <h2>🌷 Jugador 2</h2>
                 <div class="score" id="score2">Puntos: 0</div>
-                <input type="number" id="input2" placeholder="Respuesta" autocomplete="off" disabled>
+                <input type="number" id="input2" placeholder="Respuesta" autocomplete="off">
                 <div class="controls-hint">Presiona <strong>Enter</strong> para enviar</div>
             </div>
         </div>
@@ -194,7 +194,7 @@
         let num1 = 0;
         let num2 = 0;
         let respuestaCorrecta = 0;
-        const metaPuntos = 5; // Puntos necesarios para ganar cada combate individual
+        const metaPuntos = 5;
 
         const menu = document.getElementById('menu');
         const arena = document.getElementById('arena');
@@ -230,9 +230,6 @@
             
             gameOver.style.display = 'none';
             arena.style.display = 'block';
-
-            input1.disabled = false;
-            input2.disabled = false;
             
             siguientePregunta();
             input1.focus();
@@ -278,7 +275,7 @@
                         finalizarCombate("🌷 ¡Jugador 2 gana el Combate " + combateActual + "! 🌷");
                     } else {
                         siguientePregunta();
-                        input1.focus();
+                        input2.focus();
                     }
                 } else {
                     input2.value = '';
@@ -290,31 +287,30 @@
             arena.style.display = 'none';
             gameOver.style.display = 'block';
             winnerText.textContent = mensaje;
-            input1.disabled = true;
-            input2.disabled = true;
 
             if (combateActual >= 3) {
-                // Fin del torneo de 3 combates
                 let campeon = "";
                 if (victorias1 > victorias2) {
-                    camperon = "🏆 ¡Jugador 1 es el Gran Campeón del Jardín! 🏆";
+                    campeon = "🏆 ¡Jugador 1 es el Gran Campeón del Jardín! 🏆";
                 } else if (victorias2 > victorias1) {
-                    camperon = "🏆 ¡Jugador 2 es el Gran Campeón del Jardín! 🏆";
+                    campeon = "🏆 ¡Jugador 2 es el Gran Campeón del Jardín! 🏆";
                 } else {
-                    camperon = "🤝 ¡Empate total en el jardín! 🤝";
+                    campeon = "🤝 ¡Empate total en el jardín! 🤝";
                 }
-                winnerText.innerHTML = mensaje + "<br><br>" + camperon;
+                winnerText.innerHTML = mensaje + "<br><br>" + campeon;
                 nextBtn.textContent = "Jugar de Nuevo 🔄";
-                nextBtn.setAttribute("onclick", "reiniciarJuegoTotal()");
             } else {
                 nextBtn.textContent = "Siguiente Combate (" + (combateActual + 1) + "/3) 🌸";
-                nextBtn.setAttribute("onclick", "siguienteCombate()");
             }
         }
 
         function siguienteCombate() {
-            combateActual++;
-            iniciarCombate();
+            if (combateActual >= 3 && nextBtn.textContent.includes("Jugar de Nuevo")) {
+                reiniciarJuegoTotal();
+            } else if (combateActual < 3) {
+                combateActual++;
+                iniciarCombate();
+            }
         }
 
         function reiniciarJuegoTotal() {
@@ -322,9 +318,7 @@
             menu.style.display = 'block';
             roundIndicator.style.display = 'none';
             nextBtn.textContent = "Siguiente Combate 🌸";
-            nextBtn.setAttribute("onclick", "siguienteCombate()");
         }
     </script>
-
 </body>
 </html>
