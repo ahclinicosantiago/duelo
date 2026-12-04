@@ -3,285 +3,212 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Duelo 1V1 - Tablas de Multiplicar</title>
+    <title>1v1 Tablas de Multiplicar</title>
     <style>
         * {
             box-sizing: border-box;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         body {
-            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
-            color: #fff;
+            background-color: #1e1e2f;
+            color: #ffffff;
             margin: 0;
             padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             min-height: 100vh;
         }
         h1 {
             margin-bottom: 5px;
-            color: #ffd700;
+            color: #f39c12;
             text-align: center;
-            font-size: 2.2rem;
         }
-        .subtitle {
+        .instructions {
+            font-size: 0.9rem;
             color: #aaa;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             text-align: center;
         }
-        .container {
+        .game-container {
             display: flex;
-            gap: 30px;
+            gap: 20px;
             width: 100%;
             max-width: 900px;
             justify-content: center;
-            flex-wrap: wrap;
         }
-        .player-card {
-            background: #252538;
-            border-radius: 15px;
+        .player-box {
+            flex: 1;
+            background: #2a2a40;
+            border-radius: 12px;
             padding: 20px;
-            width: 380px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            border: 3px solid transparent;
-            transition: all 0.3s;
-        }
-        .player-1 { border-color: #ff4757; }
-        .player-2 { border-color: #2ed573; }
-        
-        h2 { margin-top: 0; font-size: 1.5rem; }
-        .player-1 h2 { color: #ff4757; }
-        .player-2 h2 { color: #2ed573; }
-
-        .score-board {
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-            background: rgba(0,0,0,0.2);
-            padding: 8px 15px;
-            border-radius: 20px;
-            width: 100%;
             text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            border: 3px solid transparent;
         }
-        .question-box {
-            font-size: 1.8rem;
-            margin: 10px 0 15px 0;
+        .player-1 { border-color: #3498db; }
+        .player-2 { border-color: #e74c3c; }
+        
+        h2 {
+            margin-top: 0;
+        }
+        .player-1 h2 { color: #3498db; }
+        .player-2 h2 { color: #e74c3c; }
+
+        .score {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
             font-weight: bold;
-            background: #1a1a26;
-            width: 100%;
+        }
+        .question {
+            font-size: 2rem;
+            margin: 20px 0;
+            background: #1e1e2f;
             padding: 10px;
             border-radius: 8px;
-            text-align: center;
             letter-spacing: 2px;
         }
-        .display {
+        input[type="number"] {
             width: 100%;
-            height: 45px;
-            background: #000;
-            color: #0f0;
+            padding: 10px;
             font-size: 1.5rem;
-            text-align: right;
-            padding: 5px 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            border: 1px solid #444;
-        }
-        .keypad {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            width: 100%;
-            margin-bottom: 10px;
-        }
-        .btn {
-            background: #3a3a55;
-            color: white;
+            text-align: center;
+            border-radius: 6px;
             border: none;
-            padding: 12px;
-            font-size: 1.2rem;
+            margin-bottom: 10px;
+            background: #fff;
+            color: #333;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
             border-radius: 6px;
             cursor: pointer;
             transition: background 0.2s;
         }
-        .btn:hover { background: #4e4e75; }
-        .btn-clear { background: #ff4757; }
-        .btn-clear:hover { background: #ff6b81; }
-        .btn-enter { background: #2ed573; grid-column: span 2; }
-        .btn-enter:hover { background: #7bed9f; }
+        .player-1 button { background-color: #3498db; color: white; }
+        .player-1 button:hover { background-color: #2980b9; }
+        
+        .player-2 button { background-color: #e74c3c; color: white; }
+        .player-2 button:hover { background-color: #c0392b; }
 
-        .message {
-            font-size: 0.9rem;
-            height: 20px;
-            margin-top: 5px;
-            font-weight: bold;
-        }
-        .winner-screen {
+        #winner-screen {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.85);
-            justify-content: center;
-            align-items: center;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
             z-index: 10;
         }
-        .winner-screen h2 {
+        #winner-screen h2 {
             font-size: 3rem;
-            color: #ffd700;
+            color: #2ecc71;
             margin-bottom: 20px;
-            text-align: center;
         }
-        .reset-btn {
-            background: #ff4757;
+        #restart-btn {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            background-color: #2ecc71;
             color: white;
             border: none;
-            padding: 15px 30px;
-            font-size: 1.2rem;
             border-radius: 8px;
             cursor: pointer;
-            font-weight: bold;
         }
-        .reset-btn:hover { background: #ff6b81; }
+        #restart-btn:hover { background-color: #27ae60; }
     </style>
 </head>
 <body>
 
-    <h1>Duelo 1V1: Tablas de Multiplicar</h1>
-    <div class="subtitle">¡El primero en llegar a <strong>1000 puntos</strong> gana la partida!</div>
+    <h1>Duelo de Tablas 1v1</h1>
+    <div class="instructions">¡El primero en llegar a 1000 puntos gana! Responde correctamente para sumar 10 puntos (¡Cuidado! -5 puntos si fallas).</div>
 
-    <div class="container">
-        <!-- JUGADOR 1 -->
-        <div class="player-card player-1">
+    <div class="game-container">
+        <!-- Jugador 1 -->
+        <div class="player-box player-1">
             <h2>Jugador 1</h2>
-            <div class="score-board">Puntos: <span id="score1">0</span> / 1000</div>
-            <div class="question-box" id="q1">? × ? = ?</div>
-            <div class="display" id="display1">0</div>
-            <div class="keypad">
-                <button class="btn" onclick="pressNum(1, '7')">7</button>
-                <button class="btn" onclick="pressNum(1, '8')">8</button>
-                <button class="btn" onclick="pressNum(1, '9')">9</button>
-                <button class="btn" onclick="pressNum(1, '4')">4</button>
-                <button class="btn" onclick="pressNum(1, '5')">5</button>
-                <button class="btn" onclick="pressNum(1, '6')">6</button>
-                <button class="btn" onclick="pressNum(1, '1')">1</button>
-                <button class="btn" onclick="pressNum(1, '2')">2</button>
-                <button class="btn" onclick="pressNum(1, '3')">3</button>
-                <button class="btn btn-clear" onclick="clearCalc(1)">C</button>
-                <button class="btn" onclick="pressNum(1, '0')">0</button>
-                <button class="btn btn-enter" onclick="checkAnswer(1)">ENTER</button>
-            </div>
-            <div class="message" id="msg1"></div>
+            <div class="score">Puntos: <span id="score-1">0</span></div>
+            <div class="question" id="q-1">0 × 0</div>
+            <input type="number" id="input-1" placeholder="Respuesta" autocomplete="off">
+            <button onclick="checkAnswer(1)">Responder</button>
         </div>
 
-        <!-- JUGADOR 2 -->
-        <div class="player-card player-2">
+        <!-- Jugador 2 -->
+        <div class="player-box player-2">
             <h2>Jugador 2</h2>
-            <div class="score-board">Puntos: <span id="score2">0</span> / 1000</div>
-            <div class="question-box" id="q2">? × ? = ?</div>
-            <div class="display" id="display2">0</div>
-            <div class="keypad">
-                <button class="btn" onclick="pressNum(2, '7')">7</button>
-                <button class="btn" onclick="pressNum(2, '8')">8</button>
-                <button class="btn" onclick="pressNum(2, '9')">9</button>
-                <button class="btn" onclick="pressNum(2, '4')">4</button>
-                <button class="btn" onclick="pressNum(2, '5')">5</button>
-                <button class="btn" onclick="pressNum(2, '6')">6</button>
-                <button class="btn" onclick="pressNum(2, '1')">1</button>
-                <button class="btn" onclick="pressNum(2, '2')">2</button>
-                <button class="btn" onclick="pressNum(2, '3')">3</button>
-                <button class="btn btn-clear" onclick="clearCalc(2)">C</button>
-                <button class="btn" onclick="pressNum(2, '0')">0</button>
-                <button class="btn btn-enter" onclick="checkAnswer(2)">ENTER</button>
-            </div>
-            <div class="message" id="msg2"></div>
+            <div class="score">Puntos: <span id="score-2">0</span></div>
+            <div class="question" id="q-2">0 × 0</div>
+            <input type="number" id="input-2" placeholder="Respuesta" autocomplete="off">
+            <button onclick="checkAnswer(2)">Responder</button>
         </div>
     </div>
 
-    <!-- PANTALLA DE VICTORIA -->
-    <div class="winner-screen" id="winnerScreen">
-        <h2 id="winnerText">¡Jugador X ha ganado!</h2>
-        <button class="reset-btn" onclick="resetGame()">Jugar de Nuevo</button>
+    <!-- Pantalla de Victoria -->
+    <div id="winner-screen">
+        <h2 id="winner-text">¡Jugador X Gana!</h2>
+        <button id="restart-btn" onclick="resetGame()">Jugar de Nuevo</button>
     </div>
 
     <script>
-        let gameData = {
-            1: { score: 0, n1: 0, n2: 0, input: "" },
-            2: { score: 0, n1: 0, n2: 0, input: "" }
-        };
+        let scores = { 1: 0, 2: 0 };
+        let answers = { 1: 0, 2: 0 };
 
         function generateQuestion(player) {
-            gameData[player].n1 = Math.floor(Math.random() * 9) + 2; // Del 2 al 10
-            gameData[player].n2 = Math.floor(Math.random() * 9) + 2; // Del 2 al 10
-            document.getElementById(`q${player}`).innerText = `${gameData[player].n1} × ${gameData[player].n2} = ?`;
-        }
-
-        function pressNum(player, num) {
-            if (gameData[player].input.length < 4) { // Límite de 4 dígitos
-                gameData[player].input += num;
-                document.getElementById(`display${player}`).innerText = gameData[player].input;
-            }
-        }
-
-        function clearCalc(player) {
-            gameData[player].input = "";
-            document.getElementById(`display${player}`).innerText = "0";
+            let num1 = Math.floor(Math.random() * 10) + 1;
+            let num2 = Math.floor(Math.random() * 10) + 1;
+            answers[player] = num1 * num2;
+            document.getElementById(`q-${player}`).innerText = `${num1} × ${num2}`;
         }
 
         function checkAnswer(player) {
-            let currentInput = gameData[player].input;
-            if (currentInput === "") return;
+            let inputField = document.getElementById(`input-${player}`);
+            let userAns = parseInt(inputField.value);
 
-            let userAns = parseInt(currentInput);
-            let correctAns = gameData[player].n1 * gameData[player].n2;
-            let msgEl = document.getElementById(`msg${player}`);
+            if (isNaN(userAns)) return;
 
-            if (userAns === correctAns) {
-                gameData[player].score += 100; // Suman 100 puntos por acierto
-                document.getElementById(`score${player}`).innerText = gameData[player].score;
-                msgEl.style.color = "#2ed573";
-                msgEl.innerText = "¡Correcto! (+100)";
-                
-                // Verificar si llegó a 1000 puntos
-                if (gameData[player].score >= 1000) {
-                    document.getElementById("winnerText").innerText = `🎉 ¡Jugador ${player} Gana la Partida! 🎉`;
-                    document.getElementById("winnerScreen").style.display = "flex";
-                    return;
-                }
-
-                clearCalc(player);
-                generateQuestion(player);
+            if (userAns === answers[player]) {
+                scores[player] += 10; // Suman 10 puntos por acierto
             } else {
-                gameData[player].score = Math.max(0, gameData[player].score - 50); // Resta 50 por error (mínimo 0)
-                document.getElementById(`score${player}`).innerText = gameData[player].score;
-                msgEl.style.color = "#ff4757";
-                msgEl.innerText = "¡Incorrecto! (-50)";
-                clearCalc(player);
+                scores[player] = Math.max(0, scores[player] - 5); // Restan 5 por error (mínimo 0)
             }
 
-            setTimeout(() => {
-                msgEl.innerText = "";
-            }, 1200);
+            document.getElementById(`score-${player}`).innerText = scores[player];
+            inputField.value = "";
+
+            // Comprobar si llegó a 1000 puntos
+            if (scores[player] >= 1000) {
+                document.getElementById('winner-text').innerText = `¡Jugador ${player} Gana la Partida!`;
+                document.getElementById('winner-screen').style.display = 'flex';
+                return;
+            }
+
+            generateQuestion(player);
         }
 
+        // Permitir presionar "Enter" para enviar la respuesta
+        document.getElementById('input-1').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkAnswer(1);
+        });
+
+        document.getElementById('input-2').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkAnswer(2);
+        });
+
         function resetGame() {
-            gameData[1].score = 0;
-            gameData[2].score = 0;
-            document.getElementById("score1").innerText = "0";
-            document.getElementById("score2").innerText = "0";
-            document.getElementById("winnerScreen").style.display = "none";
-            clearCalc(1);
-            clearCalc(2);
+            scores = { 1: 0, 2: 0 };
+            document.getElementById('score-1').innerText = '0';
+            document.getElementById('score-2').innerText = '0';
+            document.getElementById('winner-screen').style.display = 'none';
             generateQuestion(1);
             generateQuestion(2);
         }
 
-        // Iniciar juego al cargar
+        // Inicializar preguntas al cargar la página
         generateQuestion(1);
         generateQuestion(2);
     </script>
