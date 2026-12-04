@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Duelo de Tablas de Multiplicar</title>
+    <title>Duelo Floral de Tablas de Multiplicar</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
-            color: #fff;
+            background: linear-gradient(135deg, #a8ff78, #78ffd6);
+            color: #2c3e50;
             margin: 0;
             display: flex;
             flex-direction: column;
@@ -19,52 +19,70 @@
         }
 
         h1 {
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 3px rgba(255,255,255,0.8);
+            color: #d81b60;
+        }
+
+        #round-indicator {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4a148c;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 5px 15px;
+            border-radius: 20px;
         }
 
         #menu, #game-over {
             text-align: center;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
         }
 
         button {
-            background-color: #ffcc00;
+            background-color: #ff4081;
             border: none;
-            color: #333;
+            color: #fff;
             padding: 12px 24px;
             font-size: 18px;
             font-weight: bold;
-            border-radius: 8px;
+            border-radius: 25px;
             cursor: pointer;
             box-shadow: 0 4px 6px rgba(0,0,0,0.2);
             transition: 0.2s;
         }
 
         button:hover {
-            background-color: #ffdb4d;
+            background-color: #f50057;
             transform: scale(1.05);
         }
 
         #arena {
             display: none;
-            width: 80%;
+            width: 85%;
             max-width: 900px;
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
             text-align: center;
+            border: 3px solid #ff80ab;
         }
 
         .question-box {
-            font-size: 48px;
+            font-size: 42px;
             font-weight: bold;
-            margin: 20px 0;
-            background: rgba(0, 0, 0, 0.2);
+            margin: 15px 0;
+            background: #fce4ec;
+            color: #ad1457;
             padding: 15px;
-            border-radius: 10px;
+            border-radius: 15px;
             letter-spacing: 2px;
+            border: 2px dashed #f48fb1;
         }
 
         .players-container {
@@ -75,22 +93,24 @@
         }
 
         .player-panel {
-            background: rgba(0, 0, 0, 0.3);
+            background: #fff;
             flex: 1;
             padding: 20px;
-            border-radius: 10px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            border: 3px solid #b9f6ca;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
 
         .player-panel h2 {
             margin-top: 0;
-            color: #ffcc00;
+            color: #2e7d32;
         }
 
         .score {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: bold;
             margin-bottom: 15px;
+            color: #388e3c;
         }
 
         input[type="number"] {
@@ -98,52 +118,60 @@
             padding: 10px;
             font-size: 24px;
             text-align: center;
-            border-radius: 5px;
-            border: none;
+            border-radius: 10px;
+            border: 2px solid #a5d6a7;
             outline: none;
+            background: #f1f8e9;
+        }
+
+        input[type="number"]:focus {
+            border-color: #66bb6a;
+            box-shadow: 0 0 5px rgba(102, 187, 106, 0.5);
         }
 
         .controls-hint {
             font-size: 12px;
-            color: #ddd;
+            color: #7f8c8d;
             margin-top: 8px;
         }
 
         #winner-text {
-            font-size: 32px;
-            color: #ffcc00;
+            font-size: 28px;
+            color: #d81b60;
             margin-bottom: 20px;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
 
-    <h1>⚔️ Duelo de Tablas de Multiplicar ⚔️</h1>
+    <h1>🌸 Duelo Floral de Multiplicar 🌷</h1>
+    <div id="round-indicator" style="display: none;">Combate <span id="current-combat">1</span> de 3</div>
 
     <!-- Menú Principal -->
     <div id="menu">
-        <p>¡Compite contra un amigo en la misma pantalla!</p>
-        <p>El primero en llegar a <strong>10 puntos</strong> gana la batalla.</p>
+        <p>🌿 ¡Compite contra un amigo en un jardín matemático! 🌿</p>
+        <p>El juego consta de <strong>3 Combates</strong>. ¡Gana quien recolecte más puntos en cada duelo!</p>
         <br>
-        <button onclick="iniciarJuego()">¡Comenzar Duelo!</button>
+        <button onclick="iniciarJuego()">🌻 ¡Comenzar Duelo Floral! 🌻</button>
     </div>
 
     <!-- Área de Juego -->
     <div id="arena">
-        <div class="question-box" id="question">¿? × ? = ?</div>
+        <div class="question-box" id="question">🌸 ¿? × ? = ? 🌸</div>
         
         <div class="players-container">
-            <!-- Jugador 1 -->
+            <!-- Jugador 1 (Calculadora de Margaritas) -->
             <div class="player-panel">
-                <h2>Jugador 1</h2>
+                <h2>🌼 Jugador 1</h2>
                 <div class="score" id="score1">Puntos: 0</div>
                 <input type="number" id="input1" placeholder="Respuesta" autocomplete="off" disabled>
                 <div class="controls-hint">Presiona <strong>Enter</strong> para enviar</div>
             </div>
 
-            <!-- Jugador 2 -->
+            <!-- Jugador 2 (Calculadora de Tulipanes) -->
             <div class="player-panel">
-                <h2>Jugador 2</h2>
+                <h2>🌷 Jugador 2</h2>
                 <div class="score" id="score2">Puntos: 0</div>
                 <input type="number" id="input2" placeholder="Respuesta" autocomplete="off" disabled>
                 <div class="controls-hint">Presiona <strong>Enter</strong> para enviar</div>
@@ -151,38 +179,55 @@
         </div>
     </div>
 
-    <!-- Pantalla de Victoria -->
+    <!-- Pantalla de Victoria / Siguiente Combate -->
     <div id="game-over" style="display: none;">
-        <div id="winner-text">¡Jugador X ha ganado!</div>
-        <button onclick="reiniciarJuego()">Jugar de Nuevo</button>
+        <div id="winner-text">¡Jugador X gana este combate!</div>
+        <button id="next-btn" onclick="siguienteCombate()">Siguiente Combate 🌸</button>
     </div>
 
     <script>
         let puntos1 = 0;
         let puntos2 = 0;
+        let victorias1 = 0;
+        let victorias2 = 0;
+        let combateActual = 1;
         let num1 = 0;
         let num2 = 0;
         let respuestaCorrecta = 0;
-        const metaPuntos = 10;
+        const metaPuntos = 5; // Puntos necesarios para ganar cada combate individual
 
         const menu = document.getElementById('menu');
         const arena = document.getElementById('arena');
         const gameOver = document.getElementById('gameOver');
         const questionBox = document.getElementById('question');
+        const roundIndicator = document.getElementById('round-indicator');
+        const currentCombatText = document.getElementById('current-combat');
         
         const input1 = document.getElementById('input1');
         const input2 = document.getElementById('input2');
         const score1 = document.getElementById('score1');
         const score2 = document.getElementById('score2');
         const winnerText = document.getElementById('winner-text');
+        const nextBtn = document.getElementById('next-btn');
 
         function iniciarJuego() {
+            victorias1 = 0;
+            victorias2 = 0;
+            combateActual = 1;
+            
+            menu.style.display = 'none';
+            roundIndicator.style.display = 'block';
+            
+            iniciarCombate();
+        }
+
+        function iniciarCombate() {
             puntos1 = 0;
             puntos2 = 0;
             score1.textContent = "Puntos: 0";
             score2.textContent = "Puntos: 0";
+            currentCombatText.textContent = combateActual;
             
-            menu.style.display = 'none';
             gameOver.style.display = 'none';
             arena.style.display = 'block';
 
@@ -194,16 +239,15 @@
         }
 
         function siguientePregunta() {
-            num1 = Math.floor(Math.random() * 10) + 1; // Tablas del 1 al 10
+            num1 = Math.floor(Math.random() * 10) + 1;
             num2 = Math.floor(Math.random() * 10) + 1;
             respuestaCorrecta = num1 * num2;
-            questionBox.textContent = `${num1} × ${num2} = ?`;
+            questionBox.textContent = `🌸 ${num1} × ${num2} = ? 🌸`;
             
             input1.value = '';
             input2.value = '';
         }
 
-        // Manejar respuestas del Jugador 1
         input1.addEventListener('keydown', function(event) {
             if (event.key === 'Enter') {
                 let val = parseInt(input1.value);
@@ -211,18 +255,18 @@
                     puntos1++;
                     score1.textContent = "Puntos: " + puntos1;
                     if (puntos1 >= metaPuntos) {
-                        terminarJuego("¡Jugador 1 Gana la Batalla! 🏆");
+                        victorias1++;
+                        finalizarCombate("🌼 ¡Jugador 1 gana el Combate " + combateActual + "! 🌼");
                     } else {
                         siguientePregunta();
                         input1.focus();
                     }
                 } else {
-                    input1.value = ''; // Error limpia el input
+                    input1.value = '';
                 }
             }
         });
 
-        // Manejar respuestas del Jugador 2
         input2.addEventListener('keydown', function(event) {
             if (event.key === 'Enter') {
                 let val = parseInt(input2.value);
@@ -230,28 +274,55 @@
                     puntos2++;
                     score2.textContent = "Puntos: " + puntos2;
                     if (puntos2 >= metaPuntos) {
-                        terminarJuego("¡Jugador 2 Gana la Batalla! 🏆");
+                        victorias2++;
+                        finalizarCombate("🌷 ¡Jugador 2 gana el Combate " + combateActual + "! 🌷");
                     } else {
                         siguientePregunta();
-                        input2.focus();
+                        input1.focus();
                     }
                 } else {
-                    input2.value = ''; // Error limpia el input
+                    input2.value = '';
                 }
             }
         });
 
-        function terminarJuego(mensaje) {
+        function finalizarCombate(mensaje) {
             arena.style.display = 'none';
             gameOver.style.display = 'block';
             winnerText.textContent = mensaje;
             input1.disabled = true;
             input2.disabled = true;
+
+            if (combateActual >= 3) {
+                // Fin del torneo de 3 combates
+                let campeon = "";
+                if (victorias1 > victorias2) {
+                    camperon = "🏆 ¡Jugador 1 es el Gran Campeón del Jardín! 🏆";
+                } else if (victorias2 > victorias1) {
+                    camperon = "🏆 ¡Jugador 2 es el Gran Campeón del Jardín! 🏆";
+                } else {
+                    camperon = "🤝 ¡Empate total en el jardín! 🤝";
+                }
+                winnerText.innerHTML = mensaje + "<br><br>" + camperon;
+                nextBtn.textContent = "Jugar de Nuevo 🔄";
+                nextBtn.setAttribute("onclick", "reiniciarJuegoTotal()");
+            } else {
+                nextBtn.textContent = "Siguiente Combate (" + (combateActual + 1) + "/3) 🌸";
+                nextBtn.setAttribute("onclick", "siguienteCombate()");
+            }
         }
 
-        function reiniciarJuego() {
+        function siguienteCombate() {
+            combateActual++;
+            iniciarCombate();
+        }
+
+        function reiniciarJuegoTotal() {
             gameOver.style.display = 'none';
             menu.style.display = 'block';
+            roundIndicator.style.display = 'none';
+            nextBtn.textContent = "Siguiente Combate 🌸";
+            nextBtn.setAttribute("onclick", "siguienteCombate()");
         }
     </script>
 
